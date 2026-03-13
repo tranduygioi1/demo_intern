@@ -34,14 +34,13 @@ body {
 
 .input-group input {
   display: block;
-  /* đảm bảo input xuống dòng */
   width: 100%;
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 5px;
   font-size: 14px;
   box-sizing: border-box;
-  /* tránh bị tràn */ }
+}
 
 .btn-login {
   width: 100%;

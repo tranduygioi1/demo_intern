@@ -1,6 +1,6 @@
 <h2>Quản lý User</h2>
 
-<!-- ======================== FORM THÊM / CẬP NHẬT USER ======================== -->
+ {{!-- FORM THÊM / CẬP NHẬT USER --}}
 {{#if (includes userPermissions "add_user")}}
 <div class="card mb-4 shadow-sm">
   <div class="card-header bg-primary text-white">
@@ -24,7 +24,7 @@
 </div>
 {{/if}}
 
-<!-- ======================== DANH SÁCH USER ======================== -->
+{{!-- DANH SÁCH USER --}}
 <div class="card shadow-sm">
   <div class="card-header bg-dark text-white">
     <i class="bx bx-list-ul"></i> Danh sách User
@@ -80,7 +80,7 @@
   </div>
 </div>
 
-<!-- ======================== SCRIPT SỬA USER ======================== -->
+ {{!-- SCRIPT SỬA USER --}}
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("userForm");

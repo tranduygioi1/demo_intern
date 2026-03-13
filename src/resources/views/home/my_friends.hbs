@@ -73,91 +73,89 @@
   </form>
 </div>
 
-<script src="/socket.io/socket.io.js"></script>
+
+{{!-- <script src="/socket.io/socket.io.js"></script> --}}
 <script>
-  const socket = io();
+document.addEventListener("DOMContentLoaded", function () {
 
-  const nguoiGui = "{{nguoiGuiId}}";
-
-  let nguoiNhan = null;
-  let roomId = null;
-
-  const popup = document.getElementById('chat-popup');
-  const chatBody = document.getElementById('chat-body');
-  const chatName = document.getElementById('chat-name');
-  const chatInput = document.getElementById('chat-input');
-
-  // RENDER 1 TIN NHẮN
-  function renderMessage(msg) {
-
-    console.log("📩 Tin nhắn nhận được:", msg);
-    console.log("➡ So sánh:", {
-      msgNguoiGui: msg.nguoiGuiId,
-      nguoiGui,
-      isMe: String(msg.nguoiGuiId) === String(nguoiGui)
-    });
-
-    const isMe = String(msg.nguoiGuiId) === String(nguoiGui);
-
-    const div = document.createElement('div');
-    div.classList.add('chat-msg', isMe ? 'me' : 'other');
-
-    div.innerHTML = `<div class="bubble">${msg.noiDung}</div>`;
-    chatBody.appendChild(div);
-    chatBody.scrollTop = chatBody.scrollHeight;
+  function waitForSocket(callback) {
+    if (window.socket) {
+      callback(window.socket);
+    } else {
+      setTimeout(() => waitForSocket(callback), 50);
+    }
   }
 
-  // MỞ CHAT
-  document.querySelectorAll('.btn-chat').forEach(btn => {
-    btn.addEventListener('click', () => {
-      nguoiNhan = btn.dataset.id;
-      chatName.innerText = btn.dataset.name;
+  waitForSocket(function(socket) {
+    const nguoiGui = "{{nguoiGuiId}}";
+    let nguoiNhan = null;
+    let roomId = null;
 
-      roomId = [nguoiGui, nguoiNhan].sort().join('_');
-      popup.classList.remove('d-none');
+    const popup = document.getElementById('chat-popup');
+    const chatBody = document.getElementById('chat-body');
+    const chatName = document.getElementById('chat-name');
+    const chatInput = document.getElementById('chat-input');
+
+function renderMessage(msg) {
+  const isMe = String(msg.nguoiGuiId) === String(nguoiGui);
+
+  const div = document.createElement('div');
+  div.classList.add('chat-msg', isMe ? 'me' : 'other');
+
+  div.innerHTML = `<div class="bubble">${msg.noiDung}</div>`;
+
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+
+  console.log("currentUser:", nguoiGui);
+  console.log("msg.nguoiGuiId:", msg.nguoiGuiId);
+  console.log("isMe:", isMe);
+}
+
+console.log("nguoiGui hiện tại:", nguoiGui);
+
+    document.querySelectorAll('.btn-chat').forEach(btn => {
+      btn.addEventListener('click', () => {
+
+        nguoiNhan = btn.dataset.id;
+        chatName.innerText = btn.dataset.name;
+        roomId = [nguoiGui, nguoiNhan].sort().join('_');
+
+        popup.classList.remove('d-none');
+        chatBody.innerHTML = '';
+
+        socket.emit('join_room', roomId);
+        socket.emit('load_history', { nguoiNhan });
+      });
+    });
+
+    document.getElementById('chat-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!chatInput.value.trim()) return;
+
+      socket.emit('gui_tin_nhan', {
+        nguoiNhan,
+        noiDung: chatInput.value,
+        roomId
+      });
+
+      chatInput.value = '';
+    });
+
+    socket.on('chat_history', messages => {
       chatBody.innerHTML = '';
-
-      socket.emit('load_history', { nguoiNhan });
-      socket.emit('join_room', roomId);
-
-    });
-  });
-
-  // ĐÓNG CHAT
-  document.getElementById('close-chat').onclick = () => {
-    popup.classList.add('d-none');
-  };
-
-  // GỬI TIN
-  document.getElementById('chat-form').addEventListener('submit', e => {
-    e.preventDefault();
-    if (!chatInput.value.trim()) return;
-
-    socket.emit('gui_tin_nhan', {
-      nguoiNhan,
-      noiDung: chatInput.value,
-      roomId
+      messages.forEach(renderMessage);
     });
 
-    chatInput.value = '';
+    socket.on('nhan_tin_nhan', data => {
+      renderMessage(data);
+    });
+
   });
 
-  socket.on('chat_history', messages => {
-    chatBody.innerHTML = '';
-
-    messages.forEach(renderMessage);
-
-    chatBody.scrollTop = chatBody.scrollHeight;
-  })
-
-  // NHẬN TIN REALTIME
-  socket.on('nhan_tin_nhan', data => {
-    renderMessage(data);
-  });
-
-  /* =========================
-      HỦY KẾT BẠN
-  ========================== */
+});
+  
+  //HỦY KẾT BẠN
   document.querySelectorAll('.btn-unfriend').forEach(btn => {
     btn.addEventListener('click', async () => {
       const friendId = btn.dataset.id;

@@ -1,203 +1,358 @@
 <div class="row" style="height: 80vh">
-  <link rel="stylesheet" href="/css/chat.css">
+<link rel="stylesheet" href="/css/chat.css">
 
-  <!-- ===== DANH SÁCH CHAT ===== -->
-  <div class="col-md-4 border-end overflow-auto">
-    <h5 class="p-3">Messenger</h5>
+<!-- ================= DANH SÁCH CHAT ================= -->
+<div class="col-md-4 border-end overflow-auto">
 
-    {{#each chatList}}
-      <a
-        href="/messenger/{{_id}}"
-        class="d-flex p-2 text-decoration-none text-dark border-bottom align-items-center
-        {{#if (eq _id ../selectedUserId)}}bg-light{{/if}}"
-      >
-        <img src="{{avatar}}" class="rounded-circle me-2" width="40" height="40">
-
-        <div class="flex-grow-1">
-          <strong>{{name}}</strong>
-          <div class="text-muted small text-truncate" style="max-width: 180px">
-            {{lastMessage}}
-          </div>
-        </div>
-
-        {{#if hasUnread}}
-          <span class="unread-dot ms-2"></span>
-        {{/if}}
-      </a>
-      {{/each}}
-
+  <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+    <h5 class="mb-0">Messenger</h5>
+    <button id="btn-open-group"
+            class="btn btn-sm btn-primary rounded-circle"
+            title="Tạo nhóm">+</button>
   </div>
 
-  <!-- ===== KHUNG CHAT ===== -->
-  <div class="col-md-8 d-flex flex-column">
+  {{#each chatList}}
+    <a
+      href="{{#if isGroup}}/messenger/group/{{_id}}{{else}}/messenger/user/{{_id}}{{/if}}"
+      data-user-id="{{#unless isGroup}}{{_id}}{{/unless}}"
+      data-group-id="{{#if isGroup}}{{_id}}{{/if}}"
+      class="chat-item d-flex p-2 text-decoration-none text-dark border-bottom align-items-center position-relative
+      {{#if (eq _id ../selectedId)}}bg-light{{/if}}"
+    >
 
-    {{#if selectedUser}}
+      {{#if avatar}}
+        <img src="{{avatar}}" class="rounded-circle me-2" width="40" height="40">
+      {{else}}
+        <i class="bx bx-user text-secondary fs-1 me-2"></i>
+      {{/if}}
 
-      <!-- HEADER -->
-      <div class="border-bottom p-3 d-flex align-items-center">
-        <img src="{{selectedUser.avatar}}" class="rounded-circle me-2" width="40">
-        <strong>{{selectedUser.name}}</strong>
+      <div class="flex-grow-1">
+        <strong>{{name}}</strong>
+        <div class="text-muted small text-truncate" style="max-width: 180px">
+          {{lastMessage}}
+        </div>
       </div>
 
-      <!-- BODY -->
-      <div id="chat-body" class="flex-grow-1 p-3 overflow-auto">
-        {{#each messages}}
-          <div class="mb-2 {{#if (eq nguoiGui ../userId)}}text-end{{/if}}">
-            <span
-              class="badge px-3 py-2
-              {{#if (eq nguoiGui ../userId)}}bg-primary{{else}}bg-secondary{{/if}}"
-            >
-              {{noiDung}}
-            </span>
+      {{#if hasUnread}}
+        <span class="unread-dot ms-2"></span>
+      {{/if}}
+
+      <div class="chat-more ms-2">
+        <i class="bx bx-dots-vertical-rounded fs-5"></i>
+        <div class="chat-menu d-none">
+          <div class="chat-menu-item text-danger">Xóa hội thoại</div>
+        </div>
+      </div>
+
+    </a>
+  {{/each}}
+</div>
+
+
+<!-- ================= KHUNG CHAT ================= -->
+<div class="col-md-8 d-flex flex-column">
+
+{{#if isCreateGroup}}
+
+  <h5 class="border-bottom p-3">Tạo nhóm chat</h5>
+
+  <form method="POST" action="/messenger/group/new" class="p-3 overflow-auto">
+    <div class="mb-3">
+      <label class="form-label">Tên nhóm</label>
+      <input name="name" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Chọn thành viên</label>
+      {{#each usersForGroup}}
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="members" value="{{_id}}">
+          <label class="form-check-label">{{name}}</label>
+        </div>
+      {{/each}}
+    </div>
+
+    <button class="btn btn-primary">Tạo nhóm</button>
+  </form>
+
+{{else if selectedId}}
+
+  <!-- ===== HEADER ===== -->
+  <div class="border-bottom p-3 d-flex align-items-center">
+    {{#if selectedChat.avatar}}
+      <img src="{{selectedChat.avatar}}" class="rounded-circle me-2" width="40" height="40">
+    {{else}}
+      <i class="bx bx-user text-secondary fs-1 me-2"></i>
+    {{/if}}
+    <strong>{{selectedChat.name}}</strong>
+  </div>
+
+  <!-- ===== BODY ===== -->
+  <div id="chat-body" class="flex-grow-1 p-3 overflow-auto">
+    {{#if messages}}
+      {{#each messages}}
+        <div class="mb-2 {{#if (eq nguoiGui ../userId)}}text-end{{/if}}">
+          <span class="badge px-3 py-2
+          {{#if (eq nguoiGui ../userId)}}bg-primary{{else}}bg-secondary{{/if}}">
+            {{noiDung}}
+          </span>
+        </div>
+      {{/each}}
+    {{else}}
+      <div class="text-muted text-center mt-3">
+        Chưa có tin nhắn nào.
+      </div>
+    {{/if}}
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <form id="chat-form" class="border-top p-2 d-flex">
+    <input id="chat-input"
+           class="form-control me-2"
+           placeholder="Nhập tin nhắn..."
+           autocomplete="off">
+    <button class="btn btn-primary">Gửi</button>
+  </form>
+
+{{else}}
+
+  <div class="d-flex align-items-center justify-content-center h-100 text-muted">
+    Chọn một cuộc trò chuyện
+  </div>
+
+{{/if}}
+
+</div>
+</div>
+
+
+
+<!-- ================= GROUP MODAL ================= -->
+<div id="group-modal" class="group-modal d-none">
+  <div class="group-modal-content">
+    <h5 class="mb-3">Tạo nhóm chat</h5>
+
+    <form method="POST" action="/messenger/group/new">
+      <div class="mb-3">
+        <label class="form-label">Tên nhóm</label>
+        <input name="name" class="form-control" required>
+      </div>
+
+      <div class="mb-3" style="max-height: 250px; overflow:auto">
+        <label class="form-label">Chọn bạn bè</label>
+        {{#each friends}}
+          <div class="form-check">
+            <input class="form-check-input"
+                   type="checkbox"
+                   name="members"
+                   value="{{_id}}">
+            <label class="form-check-label">{{name}}</label>
           </div>
         {{/each}}
       </div>
 
-      <!-- FOOTER -->
-      <form id="chat-form" class="border-top p-2 d-flex">
-        <input id="chat-input" class="form-control me-2" placeholder="Nhập tin nhắn..." autocomplete="off">
-        <button class="btn btn-primary">Gửi</button>
-      </form>
-
-    {{else}}
-
-      <div class="d-flex align-items-center justify-content-center h-100 text-muted">
-        Chọn một cuộc trò chuyện
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" id="close-group-modal" class="btn btn-secondary">
+          Hủy
+        </button>
+        <button class="btn btn-primary">Tạo nhóm</button>
       </div>
-
-    {{/if}}
-
+    </form>
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script>
-<script>
-  const socket = io();
 
-  const userId = "{{userId}}";
-  const selectedUserId = "{{selectedUserId}}";
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  if (!window.socket) {
+    console.error("Socket chưa khởi tạo");
+    return;
+  }
+
+  const socket = window.socket;
+
+  const currentUserId = "{{userId}}";
+  const selectedId = "{{selectedId}}";
+  const isGroupChat = {{#if isGroup}}true{{else}}false{{/if}};
+
+  const selectedUserId = !isGroupChat ? selectedId : null;
+  const selectedGroupId = isGroupChat ? selectedId : null;
 
   const form = document.querySelector('#chat-form');
   const input = document.querySelector('#chat-input');
   const chatBody = document.querySelector('#chat-body');
 
+  if (chatBody) {
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
   function renderMessage(msg) {
+    if (!chatBody) return;
+
     const div = document.createElement('div');
-    div.className =
-      msg.nguoiGuiId === userId ? 'text-end mb-2' : 'mb-2';
+    const isMine = msg.nguoiGuiId === currentUserId;
+
+    div.className = isMine ? 'text-end mb-2' : 'mb-2';
 
     div.innerHTML = `
       <span class="badge px-3 py-2 ${
-        msg.nguoiGuiId === userId ? 'bg-primary' : 'bg-secondary'
+        isMine ? 'bg-primary' : 'bg-secondary'
       }">
+        ${isGroupChat && msg.nguoiGuiName ? `<strong>${msg.nguoiGuiName}</strong><br>` : ''}
         ${msg.noiDung}
       </span>
     `;
+
     chatBody.appendChild(div);
-  }
-
-  /* ========= LOAD LỊCH SỬ ========= */
-  if (selectedUserId) {
-    socket.emit('load_history', {
-      nguoiNhan: selectedUserId
-    });
-  }
-
-  socket.on('chat_history', messages => {
-    chatBody.innerHTML = '';
-    messages.forEach(renderMessage);
     chatBody.scrollTop = chatBody.scrollHeight;
-  });
+  }
 
 
-  socket.on('unread_message', data => {
-    const fromUserId = data?.from;
-    if (!fromUserId) return;
+  socket.on('connect', () => {
 
-    const chatItem = document.querySelector(
-      `a[href="/messenger/${fromUserId}"]`
-    );
+    if (isGroupChat && selectedGroupId) {
+      socket.emit('join_group', selectedGroupId);
+      socket.emit('load_history_group', { groupId: selectedGroupId });
+    }
 
-    if (chatItem && !chatItem.querySelector('.unread-dot')) {
-      const dot = document.createElement('span');
-      dot.className = 'unread-dot ms-2';
-      chatItem.appendChild(dot);
+    if (!isGroupChat && selectedUserId) {
+      socket.emit('load_history', { nguoiNhan: selectedUserId });
     }
   });
 
 
-  /* ========= GỬI TIN ========= */
-  if (form) {
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      if (!input.value.trim()) return;
+  socket.on('chat_history', msgs => {
+    if (!chatBody) return;
+    chatBody.innerHTML = '';
+    msgs.forEach(renderMessage);
+  });
 
-      socket.emit('gui_tin_nhan', {
-        nguoiNhan: selectedUserId,
-        noiDung: input.value
-      });
+  socket.on('chat_history_group', msgs => {
+    if (!chatBody) return;
+    chatBody.innerHTML = '';
+    msgs.forEach(renderMessage);
+  });
 
-      input.value = '';
-    });
-  }
 
-  /* ========= NHẬN TIN REALTIME ========= */
   socket.on('nhan_tin_nhan', msg => {
     if (
       msg.nguoiGuiId === selectedUserId ||
-      msg.nguoiGuiId === userId
+      msg.nguoiGuiId === currentUserId
     ) {
       renderMessage(msg);
-      chatBody.scrollTop = chatBody.scrollHeight;
     }
   });
-</script>
 
 
-{{!-- <script src="/socket.io/socket.io.js"></script>
-
-<script>
-  const socket = io();
-
-  const userId = "{{userId}}";
-  const selectedUserId = "{{selectedUserId}}";
-
-  const form = document.querySelector('#chat-form');
-  const input = document.querySelector('#chat-input');
-  const chatBody = document.querySelector('#chat-body');
+  socket.on('nhan_tin_nhan_group', msg => {
+    if (msg.groupId === selectedGroupId) {
+      renderMessage(msg);
+    }
+  });
 
   if (form) {
     form.addEventListener('submit', e => {
       e.preventDefault();
       if (!input.value.trim()) return;
 
-      socket.emit('gui_tin_nhan', {
-        nguoiNhan: selectedUserId,
-        noiDung: input.value
-      });
+      if (isGroupChat) {
+        socket.emit('gui_tin_nhan_group', {
+          groupId: selectedGroupId,
+          noiDung: input.value
+        });
+      } else {
+        socket.emit('gui_tin_nhan', {
+          nguoiNhan: selectedUserId,
+          noiDung: input.value
+        });
+      }
 
       input.value = '';
     });
   }
 
-  socket.on('nhan_tin_nhan', msg => {
-    if (
-      msg.nguoiGuiId === selectedUserId ||
-      msg.nguoiGuiId === userId
-    ) {
-      const div = document.createElement('div');
-      div.className =
-        msg.nguoiGuiId === userId ? 'text-end mb-2' : 'mb-2';
+  const openBtn = document.getElementById('btn-open-group');
+  const modal = document.getElementById('group-modal');
+  const closeBtn = document.getElementById('close-group-modal');
 
-      div.innerHTML = `
-        <span class="badge px-3 py-2 ${
-          msg.nguoiGuiId === userId ? 'bg-primary' : 'bg-secondary'
-        }">
-          ${msg.noiDung}
-        </span>
-      `;
-      chatBody.appendChild(div);
-      chatBody.scrollTop = chatBody.scrollHeight;
-    }
+  if (openBtn && modal) {
+    openBtn.addEventListener('click', () => {
+      modal.classList.remove('d-none');
+    });
+  }
+
+  if (closeBtn && modal) {
+    closeBtn.addEventListener('click', () => {
+      modal.classList.add('d-none');
+    });
+  }
+
+  document.querySelectorAll('.chat-more').forEach(menuBtn => {
+
+    const menu = menuBtn.querySelector('.chat-menu');
+    const deleteBtn = menuBtn.querySelector('.chat-menu-item');
+
+    // Toggle menu khi click dấu 3 chấm
+    menuBtn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      // Ẩn tất cả menu khác
+      document.querySelectorAll('.chat-menu').forEach(m => {
+        if (m !== menu) m.classList.add('d-none');
+      });
+
+      menu.classList.toggle('d-none');
+    });
+
+    // Click xóa
+    deleteBtn.addEventListener('click', async e => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (!confirm('Bạn có chắc muốn xóa hội thoại này?')) return;
+
+      const chatItem = menuBtn.closest('.chat-item');
+      const userId = chatItem.dataset.userId;
+      const groupId = chatItem.dataset.groupId;
+
+      try {
+        let url = '';
+
+        if (groupId) {
+          url = `/messenger/group/${groupId}`;
+        } else if (userId) {
+          url = `/messenger/user/${userId}`;
+        }
+
+        const res = await fetch(url, {
+          method: 'DELETE'
+        });
+
+        if (res.ok) {
+          chatItem.remove();
+
+          if (
+            (groupId && groupId === selectedId) ||
+            (userId && userId === selectedId)
+          ) {
+            window.location.href = '/messenger';
+          }
+        }
+
+      } catch (err) {
+        console.error('Lỗi xóa:', err);
+      }
+    });
   });
-</script> --}}
+
+  // Click ngoài menu để đóng
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.chat-menu').forEach(m => {
+      m.classList.add('d-none');
+    });
+  });
+
+});
+</script>

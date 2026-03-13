@@ -9,17 +9,17 @@ const cookieParser = require('cookie-parser');
 const moment = require('moment');
 
 
-const http = require('http');
-const { Server } = require('socket.io');
+// const http = require('http');
+// const { Server } = require('socket.io');
 
-// TẠO HTTP SERVER + SOCKET.IO
-const server = http.createServer(app);
-const io = new Server(server);
+// // TẠO HTTP SERVER + SOCKET.IO
+// const server = http.createServer(app);
+// const io = new Server(server);
 
-// LOAD SOCKET CHAT
-require('./config/socket/chat.socket')(io);
+// // LOAD SOCKET CHAT
+// require('./config/socket/chat.socket')(io);
 
-// =======================
+// // =======================
 // HANDLEBARS
 // =======================
 app.engine('hbs', engine({
@@ -67,6 +67,6 @@ app.use((err, req, res, next) => {
 // =======================
 // START SERVER
 // =======================
-server.listen(port, () => {
-  console.log(`🚀 Server + Socket.IO chạy tại http://localhost:${port}`);
+app.listen(port, () => {
+  console.log(`🚀 Server chạy tại http://localhost:${port}`);
 });

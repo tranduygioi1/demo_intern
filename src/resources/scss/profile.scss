@@ -12,7 +12,6 @@
   position: relative;
 }
 
-/* Avatar */
 .avatar-wrapper {
   position: relative;
   width: 130px;
@@ -59,7 +58,6 @@
   background: #005a94;
 }
 
-/* Title */
 .profile-card .title {
   font-size: 1.4rem;
   font-weight: 600;
@@ -67,7 +65,6 @@
   color: #0072bc;
 }
 
-/* Input group minimal */
 .form-group {
   position: relative;
   margin-bottom: 28px;
@@ -99,7 +96,6 @@
   transition: 0.3s ease;
 }
 
-/* Hiệu ứng float label */
 .form-group input:focus + label,
 .form-group input:not(:placeholder-shown) + label {
   top: -10px;
@@ -108,7 +104,6 @@
   color: #0072bc;
 }
 
-/* Badge */
 .badge-container {
   display: flex;
   gap: 8px;
@@ -124,7 +119,6 @@
   font-weight: 500;
 }
 
-/* Button */
 .profile-card button {
   background: linear-gradient(135deg, #0072bc, #00c4ff);
   border: none;

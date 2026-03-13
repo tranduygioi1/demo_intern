@@ -25,7 +25,7 @@ router.get('/:fileName', async (req, res) => {
 
     objectStream.pipe(res);
   } catch (err) {
-    console.error('❌ Lỗi khi tải file từ MinIO:', err);
+    console.error('Lỗi khi tải file từ MinIO:', err);
     res.status(404).send('Không tìm thấy file');
   }
 });

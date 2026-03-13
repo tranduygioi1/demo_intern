@@ -147,7 +147,7 @@ class HomeController{
             'Content-Type': `image/${ext}`,
             });
 
-            const avatarUrl = `/media/${fileName}`; // hoặc đường dẫn MinIO public
+            const avatarUrl = `/media/${fileName}`; 
             updateData.avatar = avatarUrl;
         }
 
@@ -164,82 +164,6 @@ class HomeController{
             next(error);
         }
     }
-
-    // async friends(req, res, next) {
-    //     try {
-    //         const currentUserId = req.user?._id; // nếu bạn có middleware checkLogin
-    //         const q = req.query.q || "";
-
-    //         // Lấy danh sách người dùng gợi ý (ngoại trừ chính mình)
-    //         const users = await User.find({
-    //             _id: { $ne: currentUserId },
-    //             $or: [
-    //                 { username: new RegExp(q, 'i') },
-    //                 { name: new RegExp(q, 'i') },
-    //                 { email: new RegExp(q, 'i') }
-    //             ]
-    //         }).lean();
-
-    //         res.render('home/friends', { users, q });
-    //     } catch (error) {
-    //         next(error);    
-    //     }
-    // }
-
-
-    // async my_profile(req, res, next){
-    //     try {
-    //         if (!req.user) {
-    //         return res.redirect('/login');
-    //         }
-
-    //         const freshUser = await User.findById(req.user._id)
-    //             .populate('role')
-    //             .lean();
-    //         res.render('home/my_profile', { user: freshUser });
-    //     } catch (error) {
-    //         next(error);
-    //     }
-    // }
-
-    // async update_profile(req, res, next){
-    //     try {
-    //         const userId = req.user._id;
-    //         const { name, username, department } = req.body;
-
-    //         let updateData = {name, username, department};
-
-    //         if(req.file){
-    //             const avataPath = `/uploads/avatars/${req.file.filename}`;
-
-    //             //lay thong tin user hi en tai   
-    //             const currentUser = await User.findById(userId);
-
-    //             //xoa anh cu
-    //             if(currentUser.avatar){
-    //                 const oldPath = path.join(__dirname, '../../public', currentUser.avatar);
-    //                 if(fs.existsSync(oldPath)){
-    //                     try{
-    //                         fs.unlinkSync(oldPath);
-    //                         console.log('Da xoa anh cu: ', oldPath);
-    //                     } catch(error){
-    //                         console.log('Loi xoa anh cu: ', error);
-    //                     }
-    //                 }
-    //             }
-    //             updateData.avatar = avataPath;
-    //         }
-
-    //         //update thong tin user
-    //         await User.findByIdAndUpdate(userId, updateData);
-
-    //         //chuyen huong de middleware check login lai user tu Db
-    //         res.redirect('/home/my-profile');
-
-    //     } catch (error) {
-    //         next(error);
-    //     }
-    // }
 }
 
 module.exports = new HomeController();

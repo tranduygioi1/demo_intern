@@ -9,26 +9,6 @@ const minioClient = new Minio.Client({
   secretKey: '12345678',
 });
 
-// // Tên bucket lưu media
-// const bucketName = 'uploads';
-// const avatarBucket = 'avatar';
-
-// // Đảm bảo bucket tồn tại
-// (async () => {
-//   try {
-//     const exists = await minioClient.bucketExists(bucketName);
-//     if (!exists) {
-//       await minioClient.makeBucket(bucketName, 'us-east-1');
-//       console.log(`Bucket "${bucketName}" created.`);
-//     }
-//   } catch (err) {
-//     console.error('❌ MinIO init error:', err);
-//   }
-// })();
-
-// module.exports = { minioClient, bucketName };
-
-
 // Tên bucket
 const bucketName = 'uploads';
 const avatarBucket = 'avatar';
@@ -43,7 +23,7 @@ const avatarBucket = 'avatar';
     if (!existsAvatar) await minioClient.makeBucket(avatarBucket, 'us-east-1');
 
   } catch (err) {
-    console.error('❌ MinIO init error:', err);
+    console.error('MinIO init error:', err);
   }
 })();
 

@@ -8,7 +8,7 @@ const LoginController = require('../app/controllers/LoginController');
 router.get('/', LoginController.checkLogin, PostController.news);
 
 // Đăng bài (ảnh / video / text)
-router.post('/create', LoginController.checkLogin, upload.single('media'), PostController.create);
+router.post('/create', LoginController.checkLogin,upload.single('media'), PostController.create);
 //upload.single('media') chỉ 1 field 'media' trùng với name trong form
 
 router.post('/delete/:id', LoginController.checkLogin, PostController.delete);

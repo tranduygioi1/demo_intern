@@ -61,33 +61,6 @@ class LoginController {
         }
     }
 
-
-
-    // async checkLogin(req, res, next){
-    //     try {
-    //         const token = req.cookies.token;
-
-    //         if(!token){
-    //             return res.redirect('/')
-    //         }
-
-    //         const giaiMa = jwt.verify(token, SECRET_KEY);
-    //         console.log('------Dữ liệu giải mã token-------', giaiMa);
-
-    //         const user = await Users.findById(giaiMa.id);
-    //         req.user = user;//luu thong tin cua user vao request
-            
-    //         res.locals.name = user.name;
-    //         res.locals.userInitials = user.name ? user.name.charAt(0).toUpperCase() : 'A';
-    //         res.locals.avatar = user.avatar || null; 
-
-    //         next();
-        
-    //     } catch (error) {
-    //         next(error);
-    //     }
-    // }
-
     async checkLogin(req, res, next){
         try {
             const token = req.cookies.token;

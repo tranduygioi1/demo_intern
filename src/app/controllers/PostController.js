@@ -82,7 +82,7 @@ class PostController {
 
             res.redirect('/news');
         } catch (error) {
-            console.error('❌ Upload error:', error);
+            console.error('Upload error:', error);
             next(error);
         }
     }

@@ -5,7 +5,7 @@ class FriendsController{
     async friends(req, res, next) {
         try {
             
-            const userId = req.user?._id; // nếu bạn có middleware checkLogin
+            const userId = req.user?._id; 
             const q = req.query.q || "";
             
 
@@ -37,7 +37,6 @@ class FriendsController{
                 ]
             }).lean();
 
-            // Trả về view
             res.render('home/friends', {
                 users,
                 friendRequests,
@@ -174,19 +173,6 @@ class FriendsController{
         }
     }
 
-    // async unfriend(req, res, next){
-    //     try {
-    //         const currentId = req.user._id;
-    //         const friendId = req.params.id;
-
-    //         await Promise.all([
-    //             User.findByIdAndUpdate(currentId, {$pull: {friends: friendId}}),
-    //             User.findByIdAndUpdate(currentId, {$pull: {friends: currentId}})
-    //         ])
-    //     } catch (error) {
-    //         next(error);
-    //     }
-    // }
     
     async unfriend(req, res, next){
         try {
@@ -218,20 +204,6 @@ class FriendsController{
             next(error);
         }
     }
-
- 
-    // async news(req, res, next){
-    //     try {
-    //         const freshUser = await User.findById(req.user._id)
-    //             .populate('role')
-    //             .lean();
-
-    //         res.render('home/news', { user: freshUser })
-    //     } catch (error) {
-    //         next(error);
-    //     }
-    // }
-    
 }
 
 module.exports = new FriendsController();

@@ -41,24 +41,17 @@
 
             {{!-- <li><a href="/messenger" class="nav-link"><i class="bx bx-message-rounded-dots"></i><span class="item-txt">Messenger</span></a></li> --}}
             <li>
-  <a href="/messenger" class="nav-link position-relative">
-    <i class="bx bx-message-rounded-dots"></i>
-    <span class="item-txt">Messenger</span>
+              <a href="/messenger" class="nav-link position-relative">
+                <i class="bx bx-message-rounded-dots"></i>
+                <span class="item-txt">Messenger</span>
 
-    <span
-      id="msg-badge"
-      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
-    >
-      0
-    </span>
-  </a>
-</li>
+                <span id="msg-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"> 0 </span>
+              </a>
+            </li>
 
             <li><a href="/friends/notification" class="nav-link"><i class="bx bx-bell"></i><span class="item-txt">Notification</span></a></li>
 
             <li><a href="/home/my-profile" class="nav-link"><i class="bx bx-id-card"></i><span class="item-txt">My Profile</span></a></li>
-
-
 
         </ul>
       </div>
@@ -72,39 +65,71 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="/socket.io/socket.io.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const socket = io();
-      const msgBadge = document.getElementById('msg-badge');
+  {{!-- <script src="/socket.io/socket.io.js"></script> --}}
+<script src="http://localhost:3300/socket.io/socket.io.js"></script>
 
-      function updateBadge(badge, count) {
-        if (!badge) return;
+<script>
+  //SOCKET INIT  
 
-        if (count > 0) {
-          badge.textContent = count;
-          badge.classList.remove('d-none');
-        } else {
-          badge.classList.add('d-none');
-        }
-      }
+  window.socket = io("http://localhost:3300", {
+    withCredentials: true,   // gửi cookie JWT
+    transports: ["websocket"],
+    reconnection: true,
+    reconnectionAttempts: 5,
+    reconnectionDelay: 1000,
+  });
 
-      // LOAD BAN ĐẦU
-      fetch('/messenger/unread/count')
-        .then(res => res.json())
-        .then(data => updateBadge(msgBadge, data.count));
+  window.socket.on("connect", () => {
+    console.log(" Socket connected:", window.socket.id);
+  });
 
-      // REALTIME
-      socket.on('unread_message', () => {
-        fetch('/messenger/unread/count')
-          .then(res => res.json())
-          .then(data => updateBadge(msgBadge, data.count));
+  window.socket.on("disconnect", (reason) => {
+    console.log(" Socket disconnected:", reason);
+  });
+
+  window.socket.on("connect_error", (err) => {
+    console.error(" Socket error:", err.message);
+  });
+
+
+
+  //UNREAD BADGE SYSTEM
+  const msgBadge = document.getElementById("msg-badge");
+
+  function updateBadge(count) {
+    if (!msgBadge) return;
+
+    if (count > 0) {
+      msgBadge.textContent = count;
+      msgBadge.classList.remove("d-none");
+    } else {
+      msgBadge.classList.add("d-none");
+    }
+  }
+
+  async function loadUnreadCount() {
+    try {
+      const res = await fetch("http://localhost:3300/messenger/unread-count", {
+        credentials: "include" // BẮT BUỘC để gửi cookie JWT
       });
-    });
-  </script>
+
+      if (!res.ok) throw new Error("Failed to fetch unread count");
+
+      const data = await res.json();
+      updateBadge(data.count || 0);
+
+    } catch (err) {
+      console.error(" Unread fetch error:", err.message);
+    }
+  }
+
+
+  loadUnreadCount();
+
+
+  window.socket.on("unread_message", () => {
+    loadUnreadCount();
+  });
+</script>
 </body>
 </html>
-
-</body>
-</html>
-

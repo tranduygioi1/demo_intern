@@ -1,16 +1,73 @@
+/* ===============================
+   DOT CHƯA ĐỌC
+================================ */
 .unread-dot {
-  width: 10px;
-  height: 10px;
-  background-color: #ff3b30;
+  width: 8px;
+  height: 8px;
+  background: #0d6efd;
   border-radius: 50%;
-  display: inline-block;
+}
+
+.chat-more {
+  position: relative;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+}
+
+.chat-more:hover {
+  background: #f1f1f1;
+}
+
+.chat-menu {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  min-width: 160px;
+  z-index: 999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.chat-menu-item {
+  padding: 10px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chat-menu-item:hover {
+  background: #f5f5f5;
+}
+
+.chat-item:hover {
+  background-color: #f8f9fa;
 }
 
 
+.group-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
 
-/* =====================
-   CHAT POPUP
-===================== */
+.group-modal-content {
+  background: #fff;
+  padding: 20px;
+  width: 400px;
+  border-radius: 8px;
+}
+
+.d-none {
+  display: none;
+}
+
 .chat-popup {
   position: fixed;
   bottom: 20px;
@@ -26,9 +83,6 @@
   overflow: hidden;
 }
 
-/* =====================
-   HEADER
-===================== */
 .chat-header {
   background: #0d6efd;
   color: #fff;
@@ -47,9 +101,6 @@
   cursor: pointer;
 }
 
-/* =====================
-   BODY
-===================== */
 .chat-body {
   flex: 1;
   padding: 10px;
@@ -61,9 +112,6 @@
   flex-direction: column;
 }
 
-/* =====================
-   FOOTER
-===================== */
 .chat-footer {
   display: flex;
   padding: 8px;
@@ -87,45 +135,37 @@
   cursor: pointer;
 }
 
-/* =====================
-   MESSAGE
-===================== */
 .chat-msg {
-  display: flex;
   width: 100%;
-  margin-bottom: 8px;
+  display: flex;
 }
 
-/* Người kia → trái */
 .chat-msg.other {
   justify-content: flex-start;
 }
 
-/* Mình → phải */
 .chat-msg.me {
   justify-content: flex-end;
 }
 
-/* Bong bóng */
 .chat-msg .bubble {
-  max-width: 70%;
+  max-width: 75%;
   padding: 8px 12px;
-  border-radius: 16px;
+  border-radius: 18px;
   font-size: 14px;
   line-height: 1.4;
   word-break: break-word;
+  display: inline-block;
 }
 
-/* Tin của mình */
 .chat-msg.me .bubble {
   background: #0d6efd;
   color: #fff;
-  border-bottom-right-radius: 4px;
+  border-bottom-right-radius: 6px;
 }
 
-/* Tin người kia */
 .chat-msg.other .bubble {
-  background: #e9ecef;
+  background: #e4e6eb;
   color: #000;
-  border-bottom-left-radius: 4px;
+  border-bottom-left-radius: 6px;
 }

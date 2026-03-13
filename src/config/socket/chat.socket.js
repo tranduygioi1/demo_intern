@@ -1,97 +1,169 @@
-const Message = require('../../app/models/Messenger');
-const cookie = require('cookie');
-const jwt = require('jsonwebtoken');
+// const Message = require('../../app/models/Messenger');
+// const Group = require('../../app/models/Group');
+// const cookie = require('cookie');
+// const jwt = require('jsonwebtoken');
 
-const SECRET_KEY = 'My_VNPT';
+// const SECRET_KEY = 'My_VNPT';
 
-function chatSocket(io) {
-  io.use((socket, next) => {
-    try {
-      const cookieHeader = socket.request.headers.cookie;
-      if (!cookieHeader) return next();
+// module.exports = function socketServer(io) {
 
-      const cookies = cookie.parse(cookieHeader);
-      if (!cookies.token) return next();
+//   /* ========== AUTH ========== */
+//   io.use((socket, next) => {
+//     try {
+//       const cookies = cookie.parse(socket.request.headers.cookie || '');
+//       const token = cookies.token;
+//       if (!token) return next(new Error('No token'));
 
-      const decoded = jwt.verify(cookies.token, SECRET_KEY);
-      socket.userId = decoded.id;
+//       const decoded = jwt.verify(token, SECRET_KEY);
+//       socket.userId = decoded.id;
+//       next();
+//     } catch (err) {
+//       next(new Error('Auth error'));
+//     }
+//   });
 
-      next();
-    } catch (err) {
-      next();
-    }
-  });
+//   io.on('connection', socket => {
+//     const userId = socket.userId;
+//     console.log('Connected:', userId, 'Socket Id:', socket.id );
 
-  io.on('connection', socket => {
-    const userId = socket.userId;
-    if (!userId) return;
+//     socket.join(userId.toString());
 
-    console.log('🟢 User connected:', socket.id, 'userId:', socket.userId);
+//     /* ================== 1–1 ================== */
+//     socket.on('gui_tin_nhan', async ({ nguoiNhan, noiDung }) => {
+//       if (!nguoiNhan || !noiDung) return;
 
-    socket.join(userId.toString());
+//       const msg = await Message.create({
+//         nguoiGui: userId,
+//         nguoiNhan,
+//         noiDung,
+//         daDoc: false
+//       });
 
-    /* ===== GỬI TIN ===== */
-    socket.on('gui_tin_nhan', async ({ nguoiNhan, noiDung }) => {
-      if (!nguoiNhan || !noiDung) return;
+//       const payload = {
+//         nguoiGuiId: userId.toString(),
+//         nguoiNhanId: nguoiNhan.toString(),
+//         noiDung,
+//         thoiGian: msg.createdAt
+//       };
 
-      const tinNhan = await Message.create({
-        nguoiGui: userId,
-        nguoiNhan,
-        noiDung,
-        daDoc: false
-      });
+//       socket.emit('nhan_tin_nhan', payload);
+//       io.to(nguoiNhan.toString()).emit('nhan_tin_nhan', payload);
 
-      const payload = {
-        nguoiGuiId: userId.toString(),
-        nguoiNhanId: nguoiNhan.toString(),
-        noiDung,
-        thoiGian: tinNhan.createdAt
-      };
+//       // notify unread
+//       io.to(nguoiNhan.toString()).emit('unread_message', {
+//         type: 'private',
+//         from: userId.toString()
+//       });
+//     });
 
-      io.to(nguoiNhan.toString()).emit('nhan_tin_nhan', payload);
-      socket.emit('nhan_tin_nhan', payload);
+//     /* ================== GROUP ================== */
+//     socket.on('join_group', async groupId => {
+//       socket.join(groupId);
 
-      // báo unread
-      io.to(nguoiNhan.toString()).emit('unread_message');
-    });
+//       await Group.findByIdAndUpdate(groupId, {
+//         $pull: { unreadBy: socket.userId }
+//       });
+//     });
 
-    /* ===== LOAD HISTORY ===== */
-    socket.on('load_history', async ({ nguoiNhan }) => {
-      if (!nguoiNhan) return;
+    
+//     socket.on('gui_tin_nhan_group', async ({ groupId, noiDung }) => {
+//       if (!groupId || !noiDung) return;
 
-      await Message.updateMany(
-        {
-          nguoiGui: nguoiNhan,
-          nguoiNhan: userId,
-          daDoc: false
-        },
-        { daDoc: true }
-      );
+//       const group = await Group.findById(groupId);
+//       if (!group) return;
 
-      const tinNhan = await Message.find({
-        $or: [
-          { nguoiGui: userId, nguoiNhan },
-          { nguoiGui: nguoiNhan, nguoiNhan: userId }
-        ]
-      }).sort({ createdAt: 1 });
+//       socket.join(groupId);
+//       const msg = await Message.create({
+//         nguoiGui: userId,
+//         roomId: groupId,
+//         noiDung,
+//         isGroup: true
+//       });
 
-      socket.emit(
-        'chat_history',
-        tinNhan.map(tn => ({
-          nguoiGuiId: tn.nguoiGui.toString(),
-          noiDung: tn.noiDung,
-          thoiGian: tn.createdAt
-        }))
-      );
+//       io.to(groupId).emit('nhan_tin_nhan_group', {
+//         groupId,
+//         nguoiGuiId: userId.toString(),
+//         noiDung,
+//         thoiGian: msg.createdAt
+//       });
 
-      io.to(userId.toString()).emit('unread_message');
+//         //CẬP NHẬT unreadBy
+//       group.members.forEach(memberId => {
+//         if (
+//           memberId.toString() !== userId &&
+//           !group.unreadBy.includes(memberId)
+//         ) {
+//           group.unreadBy.push(memberId);
+//         }
+//       });
 
-      socket.on('disconnect', () => {
-        console.log('🔴 User disconnected:', socket.id);
-      });
-      
-    });
-  });
-}
+//       await group.save();
 
-module.exports = chatSocket;
+//       //báo unread cho từng member
+//       group.members.forEach(memberId => {
+//         if (memberId.toString() !== userId) {
+//           io.to(memberId.toString()).emit('unread_message', {
+//             type: 'group',
+//             groupId
+//           });
+//         }
+//       });
+//     });
+
+//     /* ================== LOAD HISTORY 1–1 ================== */
+//     socket.on('load_history', async ({ nguoiNhan }) => {
+//       if (!nguoiNhan) return;
+
+//       await Message.updateMany(
+//         {
+//           nguoiGui: nguoiNhan,
+//           nguoiNhan: userId,
+//           daDoc: false
+//         },
+//         { daDoc: true }
+//       );
+
+//       const tinNhan = await Message.find({
+//         $or: [
+//           { nguoiGui: userId, nguoiNhan },
+//           { nguoiGui: nguoiNhan, nguoiNhan: userId }
+//         ]
+//       }).sort({ createdAt: 1 });
+
+//       socket.emit('chat_history', tinNhan.map(tn => ({
+//         nguoiGuiId: tn.nguoiGui.toString(),
+//         noiDung: tn.noiDung,
+//         thoiGian: tn.createdAt
+//       })));
+//     });
+
+//     /* ================== LOAD HISTORY GROUP ================== */
+//     socket.on('_group', async ({ groupId }) => {
+//       if (!groupId) return;
+
+//       await Group.findByIdAndUpdate(groupId, {
+//         $pull: { unreadBy: socket.userId }
+//       });
+
+//       const messages = await Message.find({
+//         roomId: groupId,
+//         isGroup: true
+//       })
+//         .populate('nguoiGui', 'name')
+//         .sort({ createdAt: 1 });
+
+//       socket.emit('chat_history_group', messages.map(m => ({
+//         groupId,
+//         nguoiGuiId: m.nguoiGui._id.toString(),
+//         nguoiGuiName: m.nguoiGui.name,
+//         noiDung: m.noiDung,
+//         thoiGian: m.createdAt
+//       })));
+//     });
+
+
+//     socket.on('disconnect', () => {
+//       console.log('Disconnected:', userId);
+//     });
+//   });
+// };
